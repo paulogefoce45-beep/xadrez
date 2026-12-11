@@ -43,6 +43,7 @@ export interface Floater {
 
 interface BoardProps {
   state: GameState;
+  orientation?: Color;
   canMove: boolean;
   hint: Move | null;
   bursts: Burst[];
@@ -76,6 +77,7 @@ export function PieceMark({
 
 function BoardImpl({
   state,
+  orientation = "w",
   canMove,
   hint,
   bursts,
@@ -217,7 +219,8 @@ function BoardImpl({
         className="board-container board-surface relative aspect-square w-full overflow-hidden rounded-[14px] outline-none"
       >
         <div className="absolute inset-0 grid grid-cols-8 grid-rows-8">
-          {state.board.map((piece, square) => {
+          {(orientation === "b" ? state.board.map((_, index) => 63 - index) : state.board.map((_, index) => index)).map((square) => {
+            const piece = state.board[square];
             const row = Math.floor(square / 8);
             const col = square % 8;
             const light = (row + col) % 2 === 0;

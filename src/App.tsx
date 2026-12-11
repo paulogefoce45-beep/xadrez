@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyMove,
   chooseAIMove,
+  createInitialState,
   generateLegalMoves,
   generateSkirmish,
   getOutcome,
@@ -15,6 +16,7 @@ import {
   type Move,
   type PieceType,
 } from "./game/engine";
+import Peer, { type DataConnection } from "peerjs";
 import {
   MAX_HINTS,
   RUN_SECONDS,
@@ -61,6 +63,8 @@ import {
 import { cn } from "./utils/cn";
 
 type Phase = "menu" | "playing" | "paused" | "over";
+type GameMode = "arcade" | "local" | "online";
+type RoomStatus = "idle" | "creating" | "waiting" | "connecting" | "connected" | "error";
 type ResultKind = "mate" | "time" | "resign" | "loss" | "draw";
 
 interface Banner {
@@ -82,6 +86,11 @@ const CAPTURE_PALETTES: Record<PieceType, string[]> = {
 export default function App() {
   const [phase, setPhase] = useState<Phase>("menu");
   const [introOpen, setIntroOpen] = useState(true);
+  const [gameMode, setGameMode] = useState<GameMode>("arcade");
+  const [matchColor, setMatchColor] = useState<Color>("w");
+  const [roomStatus, setRoomStatus] = useState<RoomStatus>("idle");
+  const [roomCode, setRoomCode] = useState("");
+  const [roomError, setRoomError] = useState("");
   const [game, setGame] = useState<GameState | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadDifficulty());
   const [playerName, setPlayerName] = useState<string>(() => loadName());
@@ -127,6 +136,9 @@ export default function App() {
   const phaseRef = useRef<Phase>(phase);
   const streakRef = useRef(streak);
   const timeRef = useRef(timeLeft);
+  const peerRef = useRef<Peer | null>(null);
+  const connectionRef = useRef<DataConnection | null>(null);
+  const matchMoveRef = useRef<(move: { from: number; to: number; promotion?: PieceType }) => void>(() => {});
 
   stateRef.current = game;
   phaseRef.current = phase;
@@ -235,7 +247,14 @@ export default function App() {
   );
 
   const startRun = useCallback(() => {
+    connectionRef.current?.close();
+    connectionRef.current = null;
+    peerRef.current?.destroy();
+    peerRef.current = null;
+    setRoomStatus("idle");
+    setRoomCode("");
     const skirmish = generateSkirmish();
+    setGameMode("arcade");
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
     setGame(skirmish.state);
@@ -294,7 +313,133 @@ export default function App() {
     }
   }, [play, schedule, showBanner]);
 
+  const startClassicMatch = useCallback((initial: GameState, mode: "local" | "online", color: Color) => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    setGame(initial);
+    stateRef.current = initial;
+    setGameMode(mode);
+    setMatchColor(color);
+    setRunName(mode === "local" ? "Amigos · 1v1 local" : `Sala ${roomCode}`);
+    setRunSeed(0);
+    setRunNonce((value) => value + 1);
+    setTimeLeft(RUN_SECONDS);
+    timeRef.current = RUN_SECONDS;
+    setScore(0);
+    setLastGain(null);
+    setStreak(0);
+    streakRef.current = 0;
+    setBestStreak(0);
+    setStreakLeft(0);
+    setHintsLeft(0);
+    setCapturesCount(0);
+    setChecksCount(0);
+    setMovesPlayed(0);
+    setCapturedByPlayer([]);
+    setCapturedByAI([]);
+    setMoveLog([]);
+    setHint(null);
+    setPendingPromotion(null);
+    setBursts([]);
+    setFloaters([]);
+    setShake(null);
+    setBanner(null);
+    setResult(null);
+    setLastEntryId(null);
+    setHowToOpen(false);
+    recorded.current = true;
+    phaseRef.current = "playing";
+    setPhase("playing");
+    play("start");
+  }, [play, roomCode]);
+
+  const startLocalMatch = useCallback(() => {
+    closeRoom();
+    startClassicMatch(createInitialState(), "local", "w");
+  }, [closeRoom, startClassicMatch]);
+
+  const closeRoom = useCallback(() => {
+    connectionRef.current?.close();
+    connectionRef.current = null;
+    peerRef.current?.destroy();
+    peerRef.current = null;
+    setRoomStatus("idle");
+    setRoomCode("");
+    setRoomError("");
+  }, []);
+
+  const attachRoomConnection = useCallback((connection: DataConnection, color: Color) => {
+    connectionRef.current = connection;
+    connection.on("open", () => {
+      setRoomStatus("connected");
+      if (color === "w") {
+        const initial = createInitialState();
+        connection.send({ type: "start", state: initial });
+        startClassicMatch(initial, "online", "w");
+      }
+    });
+    connection.on("data", (data) => {
+      if (!data || typeof data !== "object") return;
+      const message = data as { type?: string; state?: GameState; move?: { from: number; to: number; promotion?: PieceType } };
+      if (message.type === "start" && color === "b" && message.state) {
+        startClassicMatch(message.state, "online", "b");
+      } else if (message.type === "move" && message.move) {
+        matchMoveRef.current(message.move);
+      }
+    });
+    connection.on("close", () => {
+      setRoomStatus("error");
+      setRoomError("A conexão com a sala foi encerrada.");
+    });
+    connection.on("error", () => {
+      setRoomStatus("error");
+      setRoomError("Não foi possível conectar. Confira o código e tente novamente.");
+    });
+  }, [startClassicMatch]);
+
+  const createRoom = useCallback(() => {
+    closeRoom();
+    setRoomStatus("creating");
+    setRoomError("");
+    const code = Array.from({ length: 8 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+    setRoomCode(code);
+    const peer = new Peer(code);
+    peerRef.current = peer;
+    peer.on("open", () => setRoomStatus("waiting"));
+    peer.on("connection", (connection) => attachRoomConnection(connection, "w"));
+    peer.on("error", (error) => {
+      setRoomStatus("error");
+      setRoomError(error.type === "unavailable-id" ? "Esse código já está em uso. Crie outra sala." : "Não foi possível criar a sala. Verifique sua conexão.");
+    });
+  }, [attachRoomConnection, closeRoom]);
+
+  const joinRoom = useCallback((rawCode: string) => {
+    const code = rawCode.trim().toUpperCase();
+    if (code.length < 6) {
+      setRoomStatus("error");
+      setRoomError("O código da sala precisa ter pelo menos 6 caracteres.");
+      return;
+    }
+    closeRoom();
+    setRoomCode(code);
+    setRoomError("");
+    setRoomStatus("connecting");
+    const peer = new Peer();
+    peerRef.current = peer;
+    peer.on("open", () => attachRoomConnection(peer.connect(code, { reliable: true }), "b"));
+    peer.on("error", () => {
+      setRoomStatus("error");
+      setRoomError("Sala não encontrada ou conexão indisponível. Confira o código.");
+    });
+  }, [attachRoomConnection, closeRoom]);
+
+  const cancelRoom = useCallback(() => closeRoom(), [closeRoom]);
+  const copyRoomCode = useCallback(() => {
+    if (roomCode) void navigator.clipboard?.writeText(roomCode);
+  }, [roomCode]);
+
   const goMenu = useCallback(() => {
+    closeRoom();
     phaseRef.current = "menu";
     setPhase("menu");
     setPendingPromotion(null);
@@ -302,7 +447,7 @@ export default function App() {
     setHowToOpen(false);
     setGame(null);
     stateRef.current = null;
-  }, []);
+  }, [closeRoom]);
 
   const openRules = useCallback(() => {
     if (phaseRef.current === "playing") {
@@ -462,11 +607,59 @@ export default function App() {
     ]
   );
 
+  const commitMatchMove = useCallback((move: Move, current: GameState, sendOnline = true) => {
+    const next = applyMove(current, move);
+    const outcome = getOutcome(next);
+    const notation = notationFor(move, next).replace(/\+$/, outcome.over && outcome.kind === "checkmate" ? "#" : "");
+    appendMove(notation, move.color);
+    setGame(next);
+    stateRef.current = next;
+    setMovesPlayed((value) => value + 1);
+    if (move.captured) {
+      if (move.color === "w") setCapturedByPlayer((value) => [...value, move.captured as PieceType]);
+      else setCapturedByAI((value) => [...value, move.captured as PieceType]);
+      spawnBurst(move.to, move.captured);
+      play("capture");
+    } else play("move");
+    if (inCheck(next, next.turn)) {
+      play("check");
+      showBanner("XEQUE", "O rei está sob ataque", "clay");
+    }
+    if (sendOnline && gameMode === "online") {
+      connectionRef.current?.send({ type: "move", move: { from: move.from, to: move.to, promotion: move.promotion } });
+    }
+    if (outcome.over) {
+      const kind: ResultKind = outcome.kind === "checkmate" ? (outcome.winner === "w" ? "mate" : "loss") : "draw";
+      endRun(kind);
+      showBanner(outcome.kind === "checkmate" ? "XEQUE-MATE" : "EMPATE", outcome.kind === "checkmate" ? `Vitória das ${outcome.winner === "w" ? "brancas" : "pretas"}` : "Partida encerrada", "acid");
+    }
+  }, [appendMove, endRun, gameMode, play, showBanner, spawnBurst]);
+
+  const applyOnlineMove = useCallback((remote: { from: number; to: number; promotion?: PieceType }) => {
+    const current = stateRef.current;
+    if (!current || phaseRef.current !== "playing" || current.turn === matchColor) return;
+    const move = generateLegalMoves(current).find((candidate) => candidate.from === remote.from && candidate.to === remote.to && (!candidate.promotion || candidate.promotion === remote.promotion));
+    if (move) commitMatchMove(move, current, false);
+  }, [commitMatchMove, matchColor]);
+  matchMoveRef.current = applyOnlineMove;
+
   const handleMove = useCallback(
     (from: number, to: number) => {
       if (phaseRef.current !== "playing" || pendingPromotion) return;
       const current = stateRef.current;
-      if (!current || current.turn !== "w") return;
+      if (!current) return;
+      if (gameMode !== "arcade") {
+        if (gameMode === "online" && current.turn !== matchColor) return;
+        const matchCandidates = generateLegalMoves(current).filter((move) => move.from === from && move.to === to);
+        if (matchCandidates.length === 0) return;
+        if (matchCandidates.some((move) => move.promotion)) {
+          setPendingPromotion({ from, to });
+          return;
+        }
+        commitMatchMove(matchCandidates[0], current);
+        return;
+      }
+      if (current.turn !== "w") return;
       const candidates = generateLegalMoves(current).filter(
         (move) => move.from === from && move.to === to
       );
@@ -477,7 +670,7 @@ export default function App() {
       }
       commitPlayerMove(candidates[0], current);
     },
-    [commitPlayerMove, pendingPromotion]
+    [commitMatchMove, commitPlayerMove, gameMode, matchColor, pendingPromotion]
   );
 
   const handlePromotion = useCallback(
@@ -492,37 +685,40 @@ export default function App() {
           candidate.promotion === type
       );
       setPendingPromotion(null);
-      if (move) commitPlayerMove(move, current);
+      if (move) {
+        if (gameMode === "arcade") commitPlayerMove(move, current);
+        else commitMatchMove(move, current);
+      }
     },
-    [commitPlayerMove, pendingPromotion]
+    [commitMatchMove, commitPlayerMove, gameMode, pendingPromotion]
   );
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || gameMode !== "arcade") return;
     const timer = window.setInterval(() => {
       setTimeLeft((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10));
     }, 100);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [phase, gameMode]);
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || gameMode !== "arcade") return;
     const timer = window.setInterval(() => {
       setStreakLeft((value) => Math.max(0, Math.round((value - 0.1) * 10) / 10));
     }, 100);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [phase, gameMode]);
 
   useEffect(() => {
     if (streakLeft <= 0 && streak !== 0) setStreak(0);
   }, [streakLeft, streak]);
 
   useEffect(() => {
-    if (phase === "playing" && timeLeft <= 0) endRun("time");
-  }, [timeLeft, phase, endRun]);
+    if (gameMode === "arcade" && phase === "playing" && timeLeft <= 0) endRun("time");
+  }, [timeLeft, phase, endRun, gameMode]);
 
   useEffect(() => {
-    if (phase !== "playing" || !game || game.turn !== "b" || pendingPromotion) return;
+    if (gameMode !== "arcade" || phase !== "playing" || !game || game.turn !== "b" || pendingPromotion) return;
     let cancelled = false;
     const delay = 360 + Math.random() * 380;
     const timer = window.setTimeout(() => {
@@ -581,6 +777,7 @@ export default function App() {
     };
   }, [
     game,
+    gameMode,
     phase,
     difficulty,
     pendingPromotion,
@@ -593,7 +790,7 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (phase !== "over" || recorded.current || !result) return;
+    if (phase !== "over" || recorded.current || !result || gameMode !== "arcade") return;
     recorded.current = true;
     if (score <= 0) {
       setLastEntryId(null);
@@ -615,6 +812,7 @@ export default function App() {
     setLastEntryId(entry.id);
   }, [
     phase,
+    gameMode,
     result,
     playerName,
     score,
@@ -643,6 +841,7 @@ export default function App() {
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.isContentEditable);
+      if (typing) return;
       const key = event.key;
 
       if (key === "Escape") {
@@ -792,7 +991,7 @@ export default function App() {
                 <SoundOnIcon className="h-4 w-4" />
               )}
             </button>
-            {(phase === "playing" || phase === "paused") && (
+            {(phase === "playing" || phase === "paused") && gameMode !== "online" && (
               <button
                 onClick={togglePause}
                 className={cn(
@@ -825,6 +1024,14 @@ export default function App() {
             onPlayerName={setPlayerName}
             scores={scores}
             onStart={startRun}
+            onLocalMatch={startLocalMatch}
+            onCreateRoom={createRoom}
+            onJoinRoom={joinRoom}
+            roomStatus={roomStatus}
+            roomCode={roomCode}
+            roomError={roomError}
+            onCancelRoom={cancelRoom}
+            onCopyRoomCode={copyRoomCode}
             onHowTo={openRules}
             onClearScores={() => {
               clearSavedScores();
@@ -838,7 +1045,7 @@ export default function App() {
           <div className="mx-auto w-full max-w-[1080px] px-2.5 pb-6 pt-3 sm:px-6 sm:pt-4">
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_304px] lg:items-start lg:gap-4">
               <section className="game-column mx-auto min-w-0">
-                <ScoreStrip
+                {gameMode === "arcade" ? <ScoreStrip
                   timeLeft={timeLeft}
                   score={score}
                   streak={streak}
@@ -846,14 +1053,17 @@ export default function App() {
                   lastGain={lastGain}
                   difficulty={difficulty}
                   runId={String(runSeed).slice(-3)}
-                />
+                /> : <div className="mb-2 flex items-center justify-between rounded-xl border border-acid/20 bg-acid/[0.06] px-4 py-3">
+                  <span className="label text-acid">PARTIDA 1V1 · {gameMode === "online" ? `SALA ${roomCode}` : "NO MESMO APARELHO"}</span>
+                  <span className="text-xs text-bone/70">{game?.turn === "w" ? "Brancas jogam" : "Pretas jogam"}</span>
+                </div>}
 
                 <div className="mt-2.5 rounded-2xl border border-white/8 bg-coal/60 p-2 sm:mt-3 sm:p-3">
                   <Seat
                     side="opponent"
-                    name="The Machine"
+                    name={gameMode === "arcade" ? "The Machine" : gameMode === "online" ? (matchColor === "w" ? "Amigo · Pretas" : "Você · Pretas") : "Jogador 2 · Pretas"}
                     captured={capturedByAI}
-                    thinking={phase === "playing" && game.turn === "b"}
+                    thinking={phase === "playing" && gameMode === "arcade" && game.turn === "b"}
                     advantage={Math.max(0, -balance)}
                     difficulty={difficulty}
                   />
@@ -862,9 +1072,10 @@ export default function App() {
                     <Board
                       key={`${runNonce}-${runSeed}`}
                       state={game}
+                      orientation={gameMode === "online" ? matchColor : "w"}
                       canMove={
                         phase === "playing" &&
-                        game.turn === "w" &&
+                        (gameMode === "local" || (gameMode === "online" ? game.turn === matchColor : game.turn === "w")) &&
                         !pendingPromotion
                       }
                       hint={hint}
@@ -905,13 +1116,13 @@ export default function App() {
 
                   <Seat
                     side="you"
-                    name={playerName.trim() || "ACE"}
+                    name={gameMode === "arcade" ? (playerName.trim() || "ACE") : gameMode === "online" ? (matchColor === "w" ? "Você · Brancas" : "Amigo · Brancas") : "Jogador 1 · Brancas"}
                     captured={capturedByPlayer}
                     advantage={Math.max(0, balance)}
                     difficulty={difficulty}
                   />
 
-                  <div className="mt-1 grid grid-cols-2 gap-2 lg:hidden">
+                  {gameMode === "arcade" && <div className="mt-1 grid grid-cols-2 gap-2 lg:hidden">
                     <button
                       onClick={handleHint}
                       disabled={
@@ -930,22 +1141,21 @@ export default function App() {
                     >
                       <PauseIcon className="h-3.5 w-3.5" /> Pause
                     </button>
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="mt-2 flex items-center justify-between gap-2 px-1">
                   <span className="label truncate text-[7px] text-sage/40">
-                    {runName} · {capturesAvailable} capture
-                    {capturesAvailable === 1 ? "" : "s"} on
+                    {gameMode === "arcade" ? `${runName} · ${capturesAvailable} captura${capturesAvailable === 1 ? "" : "s"} disponível${capturesAvailable === 1 ? "" : "is"}` : runName}
                   </span>
                   <span className="label shrink-0 text-[7px] text-sage/30">
-                    {game.turn === "w" ? "White" : "Machine"} to move
+                    {gameMode === "arcade" ? (game.turn === "w" ? "Sua vez" : "Máquina pensando") : game.turn === "w" ? "Vez das brancas" : "Vez das pretas"}
                   </span>
                 </div>
               </section>
 
               <aside className="mx-auto flex w-full max-w-[640px] flex-col gap-2.5 lg:max-w-none">
-                <div className="hidden lg:block">
+                {gameMode === "arcade" && <div className="hidden lg:block">
                   <RunPanel
                     skirmishName={runName}
                     seed={String(runSeed)}
@@ -953,9 +1163,9 @@ export default function App() {
                     hintsLeft={hintsLeft}
                     onHint={handleHint}
                     onPause={togglePause}
-                    canMove={phase === "playing" && game.turn === "w"}
+                  canMove={gameMode === "arcade" && phase === "playing" && game.turn === "w"}
                   />
-                </div>
+                </div>}
                 <MoveLogCard entries={moveLog} />
                 <LegendsCard scores={scores} highlightId={lastEntryId} />
               </aside>

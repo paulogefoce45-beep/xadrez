@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DIFFICULTY_META, type Difficulty } from "../game/engine";
 import type { ScoreEntry } from "../game/scores";
 import { cn } from "../utils/cn";
@@ -135,6 +136,14 @@ export function StartScreen({
   onStart,
   onHowTo,
   onClearScores,
+  onLocalMatch,
+  onCreateRoom,
+  onJoinRoom,
+  roomStatus,
+  roomCode,
+  roomError,
+  onCancelRoom,
+  onCopyRoomCode,
 }: {
   difficulty: Difficulty;
   onDifficulty: (difficulty: Difficulty) => void;
@@ -144,7 +153,16 @@ export function StartScreen({
   onStart: () => void;
   onHowTo: () => void;
   onClearScores: () => void;
+  onLocalMatch: () => void;
+  onCreateRoom: () => void;
+  onJoinRoom: (code: string) => void;
+  roomStatus: "idle" | "creating" | "waiting" | "connecting" | "connected" | "error";
+  roomCode: string;
+  roomError: string;
+  onCancelRoom: () => void;
+  onCopyRoomCode: () => void;
 }) {
+  const [joinCode, setJoinCode] = useState("");
   return (
     <div className="relative mx-auto w-full max-w-[1320px] px-4 pb-14 sm:px-6">
       <div className="hairline-grid pointer-events-none absolute inset-x-0 top-0 h-[680px]" />
@@ -264,6 +282,31 @@ export function StartScreen({
                 jump in.
               </span>
             </div>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-white/10 bg-coal/65 p-4">
+            <div className="label text-[9px] tracking-[0.16em] text-acid">JOGUE COM AMIGOS · 1V1</div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <button onClick={onLocalMatch} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition hover:border-acid/40 hover:bg-acid/[0.05]">
+                <span className="block text-sm font-semibold text-bone">Dois jogadores neste aparelho</span>
+                <span className="mt-1 block text-[11px] text-sage/55">Partida clássica, alternando as jogadas.</span>
+              </button>
+              <button onClick={onCreateRoom} disabled={roomStatus === "creating" || roomStatus === "waiting" || roomStatus === "connecting"} className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left transition hover:border-acid/40 hover:bg-acid/[0.05] disabled:opacity-50">
+                <span className="block text-sm font-semibold text-bone">Criar sala online</span>
+                <span className="mt-1 block text-[11px] text-sage/55">Gere um código e envie ao seu amigo.</span>
+              </button>
+            </div>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input aria-label="Código da sala" value={joinCode} onChange={(event) => setJoinCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))} onKeyDown={(event) => { if (event.key === "Enter") onJoinRoom(joinCode); }} placeholder="Digite o código da sala" className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm tracking-widest text-bone outline-none placeholder:tracking-normal placeholder:text-sage/35 focus:border-acid/40" />
+              <button onClick={() => onJoinRoom(joinCode)} disabled={joinCode.length < 6 || roomStatus === "connecting"} className="rounded-lg border border-acid/25 px-4 py-2 text-xs font-semibold text-acid transition hover:bg-acid/10 disabled:opacity-40">Entrar na sala</button>
+            </div>
+            {roomStatus !== "idle" && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/8 bg-black/15 px-3 py-2">
+                <span className="text-xs text-sage/75">{roomStatus === "creating" ? "Criando sala…" : roomStatus === "waiting" ? "Sala pronta. Compartilhe o código:" : roomStatus === "connecting" ? "Conectando à sala…" : roomStatus === "connected" ? "Conectado! Iniciando partida…" : roomError}</span>
+                {roomCode && <span className="flex items-center gap-2"><strong className="mono text-sm tracking-[0.2em] text-acid">{roomCode}</strong><button onClick={onCopyRoomCode} className="text-[10px] text-bone/70 underline">Copiar</button></span>}
+                {(roomStatus === "waiting" || roomStatus === "error") && <button onClick={onCancelRoom} className="text-[10px] text-sage/45 underline">Cancelar</button>}
+              </div>
+            )}
           </div>
         </div>
 
