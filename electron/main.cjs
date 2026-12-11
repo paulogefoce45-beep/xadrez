@@ -2,10 +2,6 @@ const { app, BrowserWindow, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
-// Some Windows graphics drivers fail to initialize Chromium's GPU process,
-// leaving an otherwise healthy Electron window completely black.
-app.disableHardwareAcceleration();
-
 function writeStartupError(message) {
   try {
     fs.appendFileSync(path.join(app.getPath('userData'), 'startup.log'), `${new Date().toISOString()} ${message}\n`);
