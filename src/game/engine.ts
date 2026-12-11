@@ -659,20 +659,20 @@ export function chooseAIMove(state: GameState, difficulty: Difficulty): Move | n
 /* --------------------------- Skirmish generation --------------------------- */
 
 const SKIRMISH_NAMES = [
-  "The Exchange",
-  "Hot Pawn",
-  "The Open File",
-  "Loose Pieces",
-  "Back Rank Business",
-  "Tempo Run",
-  "The Long Diagonal",
-  "Free Sample",
-  "Fork City",
-  "Center Court",
-  "The Pin",
-  "Material Girl",
-  "Danger Squares",
-  "The Skewer",
+  "Troca de Peças",
+  "Peão Avançado",
+  "Coluna Aberta",
+  "Peças Desprotegidas",
+  "Ataque na Última Fileira",
+  "Corrida por Tempo",
+  "Diagonal Longa",
+  "Captura Grátis",
+  "Garfo Tático",
+  "Disputa pelo Centro",
+  "Peça Cravada",
+  "Vantagem Material",
+  "Casas Perigosas",
+  "Ataque em Raio-X",
 ];
 
 function mulberry32(seed: number) {
@@ -794,20 +794,20 @@ export const DIFFICULTY_META: Record<
   { label: string; blurb: string; multiplier: number; rating: string }
 > = {
   rookie: {
-    label: "Rookie",
-    blurb: "Loose, greedy, makes mistakes.",
+    label: "Iniciante",
+    blurb: "Joga de forma simples e comete erros.",
     multiplier: 1,
     rating: "800",
   },
   club: {
-    label: "Club",
-    blurb: "Punishes hanging pieces.",
+    label: "Clube",
+    blurb: "Aproveita peças desprotegidas.",
     multiplier: 1.35,
     rating: "1400",
   },
   master: {
-    label: "Master",
-    blurb: "Sharp, cold, no free lunches.",
+    label: "Mestre",
+    blurb: "Jogo preciso: não dá chances de graça.",
     multiplier: 1.8,
     rating: "2100",
   },

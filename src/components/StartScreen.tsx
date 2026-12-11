@@ -49,7 +49,7 @@ function HeroBoard() {
       <div className="absolute inset-8 rounded-full bg-acid/15 blur-[70px]" />
       <div className="hero-board relative">
         <div className="absolute -right-4 -top-5 z-20 rounded-xl border border-acid/25 bg-[#1a2415]/95 px-3 py-2 shadow-2xl backdrop-blur sm:-right-8">
-          <div className="label text-[7px] text-sage/70">White to move</div>
+          <div className="label text-[7px] text-sage/70">Vez das brancas</div>
           <div className="mono mt-1 flex items-center gap-1.5 text-xs font-semibold text-acid">
             <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-acid" />
             3 captures available
@@ -91,7 +91,7 @@ function HeroBoard() {
         </div>
         <div className="absolute -bottom-6 -left-3 z-20 w-[168px] rotate-[2deg] rounded-xl border border-white/12 bg-[#171e13]/95 p-3 shadow-2xl backdrop-blur sm:-left-7">
           <div className="flex items-center justify-between">
-            <span className="label text-[7px] text-sage/70">Score</span>
+            <span className="label text-[7px] text-sage/70">Pontos</span>
             <span className="label text-[7px] text-acid">×2.5</span>
           </div>
           <div className="mono mt-1 text-xl font-bold tracking-tight text-bone">
@@ -102,7 +102,7 @@ function HeroBoard() {
           </div>
         </div>
         <div className="absolute -right-2 bottom-10 z-20 rounded-lg border border-clay/30 bg-[#2a190f]/95 px-2.5 py-1.5 shadow-xl">
-          <span className="mono text-[10px] font-semibold text-clay">+900 QUEEN</span>
+            <span className="mono text-[10px] font-semibold text-clay">+900 DAMA</span>
         </div>
       </div>
     </div>
@@ -112,18 +112,18 @@ function HeroBoard() {
 const STEPS = [
   {
     icon: SwapIcon,
-    title: "Start in the action",
-    body: "Every run opens on a fresh, balanced skirmish — with a free capture already on the board.",
+    title: "Comece direto na ação",
+    body: "Cada partida começa numa posição equilibrada, com uma captura livre no tabuleiro.",
   },
   {
     icon: FlameIcon,
-    title: "Take. Check. Repeat.",
-    body: "Captures and checks feed your streak. Every 2 moves levels up the multiplier, up to ×3.",
+    title: "Capture. Dê xeque. Repita.",
+    body: "Capturas e xeques aumentam sua sequência. A cada 2 jogadas, o multiplicador sobe até ×3.",
   },
   {
     icon: SparkIcon,
-    title: "Beat the machine",
-    body: "Three minutes on the clock. Mate gets the biggest bonus. Getting mated ends the run.",
+    title: "Vença a máquina",
+    body: "Você tem três minutos. O xeque-mate vale o maior bônus. Se levar mate, a partida acaba.",
   },
 ];
 
@@ -171,33 +171,32 @@ export function StartScreen({
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <span className="label flex items-center gap-2 rounded-full border border-acid/25 bg-acid/10 px-3 py-1.5 text-acid">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-acid" />
-              Arcade chess · 3 minutes
+              Xadrez arcade · 3 minutos
             </span>
             <button
               onClick={onHowTo}
               className="label rounded-full border border-white/10 px-3 py-1.5 text-[9px] text-sage transition hover:border-white/25 hover:text-bone"
             >
-              How it works
+              Como funciona
             </button>
           </div>
 
           <h1 className="max-w-[640px] text-[clamp(3rem,9.4vw,6.5rem)] font-semibold leading-[0.88] tracking-[-0.055em] text-bone">
-            Claim the board.
+            Domine o tabuleiro.
             <span className="serif-accent mt-1 block text-[clamp(2.9rem,9vw,6.1rem)] font-normal leading-[0.88] tracking-[-0.03em] text-acid">
-              Beat the clock.
+              Vença o relógio.
             </span>
           </h1>
 
           <p className="mt-5 max-w-[480px] text-[15px] leading-relaxed text-bone/60 sm:text-base">
-            Chess, but with a scoreline and a shot clock. Drop into a live
-            position, punish the machine, and stack captures before the clock
-            runs dry.
+            Xadrez com pontuação e tempo contado. Entre numa partida em andamento,
+            surpreenda a máquina e acumule capturas antes que o relógio zere.
           </p>
 
           <div className="mt-7">
             <div className="mb-2 flex items-baseline justify-between">
-              <span className="label text-sage/60">Choose your opponent</span>
-              <span className="label text-[8px] text-sage/40">Score multiplier</span>
+              <span className="label text-sage/60">Escolha o adversário</span>
+              <span className="label text-[8px] text-sage/40">Multiplicador de pontos</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {(Object.keys(DIFFICULTY_META) as Difficulty[]).map((key) => {
@@ -278,8 +277,8 @@ export function StartScreen({
                 />
               </div>
               <span className="mono text-[9px] text-sage/35">
-                Press <kbd className="rounded bg-white/8 px-1 text-bone/60">Enter</kbd> to
-                jump in.
+                Aperte <kbd className="rounded bg-white/8 px-1 text-bone/60">Enter</kbd> para
+                começar.
               </span>
             </div>
           </div>
@@ -314,9 +313,9 @@ export function StartScreen({
           <HeroBoard />
           <div className="mx-auto mt-2 hidden max-w-[420px] grid-cols-3 divide-x divide-white/8 rounded-xl border border-white/8 bg-coal/60 px-1 py-2.5 lg:grid">
             {[
-              { label: "Capture", value: "+100–900" },
-              { label: "Streak", value: "×1 → ×3" },
-              { label: "Checkmate", value: "+2,000" },
+              { label: "Captura", value: "+100–900" },
+              { label: "Sequência", value: "×1 → ×3" },
+              { label: "Xeque-mate", value: "+2.000" },
             ].map((item) => (
               <div key={item.label} className="px-2 text-center">
                 <div className="label text-[7px] text-sage/35">{item.label}</div>
@@ -338,7 +337,7 @@ export function StartScreen({
             <div className="flex items-center gap-2">
               <TrophyIcon className="h-4 w-4 text-acid" />
               <h2 className="text-sm font-semibold tracking-tight text-bone">
-                Local legends
+                Melhores pontuações
               </h2>
             </div>
             {scores.length > 0 && (
@@ -346,21 +345,21 @@ export function StartScreen({
                 onClick={onClearScores}
                 className="label text-[8px] text-sage/40 transition hover:text-clay"
               >
-                Reset
+                Limpar
               </button>
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-sage/50">
-            Top runs saved on this device.
+            Melhores partidas salvas neste computador.
           </p>
           <ScoreTable scores={scores} limit={4} compact className="mt-2" />
         </div>
 
         <div className="rounded-2xl border border-white/8 bg-coal/75 p-4 sm:p-5">
           <div className="flex items-center justify-between">
-            <span className="label text-sage/60">The three-minute rulebook</span>
+            <span className="label text-sage/60">Regras dos três minutos</span>
             <span className="label hidden items-center gap-1.5 rounded border border-white/10 px-2 py-1 text-[8px] text-sage/50 sm:flex">
-              <KeyboardIcon className="h-3 w-3" /> Keys or touch
+              <KeyboardIcon className="h-3 w-3" /> Teclado ou toque
             </span>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-3 sm:gap-3">

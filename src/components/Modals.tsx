@@ -44,7 +44,7 @@ function ModalShell({
     <div className="fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-void/80 p-3 backdrop-blur-md sm:p-6">
       {onClose && (
         <button
-          aria-label="Close dialog"
+          aria-label="Fechar janela"
           onClick={onClose}
           className="absolute inset-0 cursor-default"
           tabIndex={-1}
@@ -92,10 +92,10 @@ export function PauseModal({
             <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/10 text-bone/70">
               <PauseIcon className="h-3 w-3" />
             </span>
-            Clock stopped
+            Relógio pausado
           </span>
           <span className="mono text-[10px] text-sage/40">
-            {formatClock(timeLeft)} left
+            {formatClock(timeLeft)} restantes
           </span>
         </div>
 
@@ -103,19 +103,19 @@ export function PauseModal({
           id="pause-title"
           className="mt-4 text-[clamp(2.2rem,7vw,3.2rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-bone"
         >
-          Take a breath.
-          <span className="serif-accent block font-normal text-acid">Keep the position.</span>
+          Respire um pouco.
+          <span className="serif-accent block font-normal text-acid">A posição está guardada.</span>
         </h2>
 
         <div className="mt-5 grid grid-cols-2 gap-2">
           <div className="rounded-xl border border-acid/20 bg-acid/[0.06] p-3">
-            <div className="label text-[8px] text-acid/60">Score locked in</div>
+            <div className="label text-[8px] text-acid/60">Pontuação atual</div>
             <div className="mono mt-1 text-2xl font-bold tracking-tight text-acid">
               {score.toLocaleString("en-US")}
             </div>
           </div>
           <div className="rounded-xl border border-white/8 bg-white/[0.025] p-3">
-            <div className="label text-[8px] text-sage/50">Run clock</div>
+            <div className="label text-[8px] text-sage/50">Tempo da partida</div>
             <div className="mono mt-1 text-2xl font-bold tracking-tight text-bone/80">
               {formatClock(timeLeft)}
             </div>
@@ -124,7 +124,7 @@ export function PauseModal({
 
         <div className="mt-3 grid gap-1.5 rounded-xl border border-white/8 bg-white/[0.02] p-3 text-[11px] text-sage/60">
           <div className="flex items-center justify-between">
-            <span>Move the cursor</span>
+            <span>Mover o cursor</span>
             <span className="flex gap-1">
               <span className={KEY}>↑</span>
               <span className={KEY}>↓</span>
@@ -133,15 +133,15 @@ export function PauseModal({
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Select / place a piece</span>
+            <span>Selecionar / mover uma peça</span>
             <span className={KEY}>Enter</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Pause / resume</span>
+            <span>Pausar / continuar</span>
             <span className={KEY}>Esc</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Grab a hint</span>
+            <span>Pedir uma dica</span>
             <span className={KEY}>H</span>
           </div>
         </div>
@@ -152,7 +152,7 @@ export function PauseModal({
             className="primary-button flex h-12 items-center justify-between rounded-xl bg-acid px-4 text-sm font-bold text-[#12180c]"
           >
             <span className="flex items-center gap-2">
-              <PlayIcon className="h-4 w-4" /> Resume the run
+              <PlayIcon className="h-4 w-4" /> Continuar partida
             </span>
             <span className="mono text-[10px] opacity-50">ESC</span>
           </button>
@@ -161,20 +161,20 @@ export function PauseModal({
               onClick={onRestart}
               className="flex h-10 items-center justify-center gap-2 rounded-xl border border-white/12 text-xs font-medium text-bone/80 transition hover:border-white/30 hover:bg-white/5"
             >
-              <RestartIcon className="h-3.5 w-3.5" /> New run
+              <RestartIcon className="h-3.5 w-3.5" /> Nova partida
             </button>
             <button
               onClick={onQuit}
               className="flex h-10 items-center justify-center gap-2 rounded-xl border border-white/8 text-xs font-medium text-sage/60 transition hover:border-clay/30 hover:text-clay"
             >
-              End run &amp; score
+              Encerrar e salvar pontuação
             </button>
           </div>
           <button
             onClick={onHowTo}
             className="mt-0.5 text-center text-[10px] text-sage/40 underline-offset-4 transition hover:text-bone/70 hover:underline"
           >
-            Open the rulebook
+            Ver as regras
           </button>
         </div>
       </div>
@@ -272,7 +272,7 @@ export function GameOverModal({
               </p>
             </div>
             <div className="shrink-0 rounded-xl border border-acid/25 bg-acid/[0.07] px-4 py-3 sm:text-right">
-              <div className="label text-[8px] text-acid/60">Final score</div>
+              <div className="label text-[8px] text-acid/60">Pontuação final</div>
               <div className="mono text-[clamp(2rem,7vw,2.8rem)] font-bold leading-none tracking-[-0.07em] text-acid">
                 {score.toLocaleString("en-US")}
               </div>
@@ -281,10 +281,10 @@ export function GameOverModal({
 
           <div className="mt-5 grid grid-cols-4 gap-1.5 sm:gap-2">
             {[
-              { label: "Captures", value: String(captures) },
-              { label: "Checks", value: String(checks) },
-              { label: "Best streak", value: `×${bestStreak}` },
-              { label: "Time left", value: formatClock(timeLeft) },
+              { label: "Capturas", value: String(captures) },
+              { label: "Xeques", value: String(checks) },
+              { label: "Melhor sequência", value: `×${bestStreak}` },
+              { label: "Tempo restante", value: formatClock(timeLeft) },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -305,27 +305,27 @@ export function GameOverModal({
               <TrophyIcon className="h-3.5 w-3.5 text-acid/70" />
               {highlightId ? (
                 <>
-                  Saved as{" "}
+                  Salvo como{" "}
                   <span className="mono font-semibold uppercase text-bone/85">
                     {playerName || "ACE"}
                   </span>
                   {rank >= 0 && (
-                    <span className="text-acid/70">· #{rank + 1} on this device</span>
+                    <span className="text-acid/70">· #{rank + 1} neste aparelho</span>
                   )}
                 </>
               ) : score > 0 ? (
-                "Run complete. Your next score lands on the board."
+                "Partida concluída. Sua próxima pontuação pode entrar no ranking."
               ) : (
-                "No points this run. Every capture counts."
+                "Sem pontos nesta partida. Toda captura conta."
               )}
             </span>
-            <span className="mono text-[9px] text-sage/30">{moves} moves · {RUN_SECONDS - Math.round(timeLeft)}s played</span>
+            <span className="mono text-[9px] text-sage/30">{moves} lances · {RUN_SECONDS - Math.round(timeLeft)}s jogados</span>
           </div>
 
           <div className="mt-3 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2">
             <div className="flex items-center justify-between pb-1">
-              <span className="label text-[7px] text-sage/45">Local legends</span>
-              <span className="label text-[7px] text-sage/25">top runs</span>
+              <span className="label text-[7px] text-sage/45">Destaques locais</span>
+              <span className="label text-[7px] text-sage/25">melhores partidas</span>
             </div>
             <ScoreTable scores={scores} highlightId={highlightId} limit={4} compact />
           </div>
@@ -335,7 +335,7 @@ export function GameOverModal({
               onClick={onRestart}
               className="primary-button group flex h-12 flex-1 items-center justify-between rounded-xl bg-acid px-4 text-sm font-bold text-[#12180c]"
             >
-              Run it back
+              Jogar novamente
               <span className="flex items-center gap-2">
                 <span className="mono text-[9px] opacity-50">R</span>
                 <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -345,7 +345,7 @@ export function GameOverModal({
               onClick={onMenu}
               className="flex h-12 items-center justify-center gap-2 rounded-xl border border-white/12 px-4 text-xs font-medium text-bone/70 transition hover:border-white/30 hover:bg-white/5"
             >
-              Change difficulty
+              Trocar dificuldade
             </button>
           </div>
         </div>
@@ -361,19 +361,19 @@ export function HowToModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <span className="label flex items-center gap-2 text-acid/70">
-              <SparkIcon className="h-3.5 w-3.5" /> The rulebook
+              <SparkIcon className="h-3.5 w-3.5" /> Como jogar
             </span>
             <h2
               id="how-title"
               className="mt-2 text-[clamp(2rem,5vw,2.8rem)] font-semibold leading-none tracking-[-0.05em] text-bone"
             >
-              Three minutes.{" "}
-              <span className="serif-accent font-normal text-acid">All the points.</span>
+              Três minutos.{" "}
+              <span className="serif-accent font-normal text-acid">Cada ponto conta.</span>
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close rulebook"
+            aria-label="Fechar regras"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 text-sage/60 transition hover:border-white/30 hover:text-bone"
           >
             <CloseIcon className="h-4 w-4" />
@@ -382,40 +382,38 @@ export function HowToModal({ onClose }: { onClose: () => void }) {
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div>
-            <h3 className="label text-sage/50">01 / The run</h3>
+            <h3 className="label text-sage/50">01 / A partida</h3>
             <p className="mt-2 text-xs leading-relaxed text-bone/65">
-              Every run drops you into a legal, balanced mid-game position. You
-              always have the white pieces and the first move — and there is
-              always at least one capture waiting.
+              Cada partida começa em uma posição equilibrada e válida do meio-jogo. Você
+              sempre joga com as peças brancas e começa — com pelo menos uma captura disponível.
             </p>
             <p className="mt-2 text-xs leading-relaxed text-bone/65">
-              Score by capturing pieces and giving check. Keep making noise
-              within seven seconds to grow your streak multiplier. The run ends
-              on checkmate (either way), stalemate, resignation, or when the
-              3:00 clock hits zero.
+              Ganhe pontos capturando peças e dando xeque. Faça uma jogada que pontua
+              em até sete segundos para aumentar o multiplicador. A partida termina
+              com xeque-mate, empate, desistência ou quando o relógio chegar a zero.
             </p>
             <div className="mt-3 flex items-center gap-2 rounded-lg border border-clay/20 bg-clay/[0.06] p-2.5">
               <FlameIcon className="h-5 w-5 shrink-0 text-clay" />
               <p className="text-[10.5px] leading-snug text-bone/60">
-                Streak multiplier starts at <b className="text-bone">×1.0</b>, rises
-                every 2 scoring moves, and caps at <b className="text-acid">×3.0</b>.
-                Difficulty adds its own multiplier on top.
+                O multiplicador começa em <b className="text-bone">×1,0</b>, aumenta
+                a cada 2 jogadas que pontuam e chega até <b className="text-acid">×3,0</b>.
+                A dificuldade também adiciona um multiplicador.
               </p>
             </div>
           </div>
 
           <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5">
             <h3 className="label flex items-center gap-2 text-sage/50">
-              <KeyboardIcon className="h-3.5 w-3.5" /> Controls
+              <KeyboardIcon className="h-3.5 w-3.5" /> Controles
             </h3>
             <div className="mt-2.5 space-y-2 text-[11px] text-sage/60">
               {[
-                ["Move board cursor", "Arrow keys / WASD"],
-                ["Select a piece, then place", "Enter / Space"],
-                ["Tap to select, tap to move", "Touch"],
-                ["Request a hint", "H (3 per run)"],
-                ["Pause / resume", "Esc or P"],
-                ["Instant restart", "R"],
+                ["Mover o cursor no tabuleiro", "Setas / WASD"],
+                ["Selecionar e mover uma peça", "Enter / Espaço"],
+                ["Toque para selecionar e mover", "Tela sensível ao toque"],
+                ["Pedir uma dica", "H (3 por partida)"],
+                ["Pausar / continuar", "Esc ou P"],
+                ["Recomeçar", "R"],
               ].map(([action, key]) => (
                 <div key={action} className="flex items-center justify-between gap-2 border-b border-white/5 pb-2 last:border-0 last:pb-0">
                   <span>{action}</span>
@@ -424,22 +422,22 @@ export function HowToModal({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <p className="mt-3 flex items-center gap-1.5 text-[10px] text-sage/35">
-              <HintIcon className="h-3 w-3 text-acid/60" /> Legal targets glow. Captures
-              get a clay ring.
+              <HintIcon className="h-3 w-3 text-acid/60" /> Destinos válidos ficam destacados. Capturas
+              recebem um contorno colorido.
             </p>
           </div>
         </div>
 
         <div className="mt-5">
-          <h3 className="label text-sage/50">02 / Points</h3>
+          <h3 className="label text-sage/50">02 / Pontuação</h3>
           <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {[
-              ["Pawn", "+100"],
-              ["Knight", "+300"],
-              ["Bishop", "+320"],
-              ["Rook", "+500"],
-              ["Queen", "+900"],
-              ["Check", "+60"],
+              ["Peão", "+100"],
+              ["Cavalo", "+300"],
+              ["Bispo", "+320"],
+              ["Torre", "+500"],
+              ["Dama", "+900"],
+              ["Xeque", "+60"],
             ].map(([name, points]) => (
               <div
                 key={name}
@@ -451,20 +449,20 @@ export function HowToModal({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between rounded-lg border border-acid/25 bg-acid/[0.07] px-3 py-2.5">
-            <span className="text-[11px] font-medium text-bone/80">Checkmate bonus</span>
-            <span className="mono text-sm font-bold text-acid">+2,000 & time</span>
+            <span className="text-[11px] font-medium text-bone/80">Bônus por xeque-mate</span>
+            <span className="mono text-sm font-bold text-acid">+2.000 e tempo</span>
           </div>
         </div>
 
         <div className="mt-5 flex items-center justify-between gap-3">
           <span className="hidden text-[10px] text-sage/35 sm:block">
-            Built for keyboard, touch, and 60fps.
+            Feito para teclado, toque e 60 fps.
           </span>
           <button
             onClick={onClose}
             className="primary-button flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-acid px-5 text-sm font-bold text-[#12180c] sm:w-auto"
           >
-            Got it <ArrowRightIcon className="h-4 w-4" />
+            Entendi <ArrowRightIcon className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -482,19 +480,19 @@ export function PromotionModal({
   onCancel: () => void;
 }) {
   const options: Array<{ type: PieceType; label: string }> = [
-    { type: "q", label: "Queen" },
-    { type: "r", label: "Rook" },
-    { type: "b", label: "Bishop" },
-    { type: "n", label: "Knight" },
+    { type: "q", label: "Dama" },
+    { type: "r", label: "Torre" },
+    { type: "b", label: "Bispo" },
+    { type: "n", label: "Cavalo" },
   ];
   return (
     <ModalShell onClose={onCancel} labelledBy="promotion-title" className="max-w-sm">
       <div className="p-5">
         <div className="flex items-center justify-between">
-          <span className="label text-sage/55">Pawn promotion</span>
+          <span className="label text-sage/55">Promoção do peão</span>
           <button
             onClick={onCancel}
-            aria-label="Cancel promotion"
+            aria-label="Cancelar promoção"
             className="text-sage/40 transition hover:text-bone"
           >
             <CloseIcon className="h-4 w-4" />

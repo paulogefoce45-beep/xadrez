@@ -9,12 +9,12 @@ export function streakMultiplier(streak: number): number {
 }
 
 export function streakLabel(streak: number): string {
-  if (streak >= 10) return "Unstoppable";
-  if (streak >= 8) return "On fire";
-  if (streak >= 6) return "Rolling";
-  if (streak >= 4) return "Heating up";
-  if (streak >= 2) return "Warming up";
-  return "Quiet";
+  if (streak >= 10) return "Imparável";
+  if (streak >= 8) return "Pegando fogo";
+  if (streak >= 6) return "A todo vapor";
+  if (streak >= 4) return "Esquentando";
+  if (streak >= 2) return "Aquecendo";
+  return "Tranquilo";
 }
 
 export function scoreForMove(
@@ -46,37 +46,37 @@ export function resultHeadline(
   switch (result) {
     case "mate":
       return {
-        kicker: "Run complete",
-        title: "You mated the machine.",
-        sub: "A clean finish. That time bonus belongs to you.",
+        kicker: "Partida concluída",
+        title: "Você deu xeque-mate na máquina.",
+        sub: "Uma vitória limpa. O bônus de tempo é seu.",
         tone: "win",
       };
     case "loss":
       return {
-        kicker: "Checkmate",
-        title: "The machine got you.",
-        sub: "It happens to the best. The board resets in one tap.",
+        kicker: "Xeque-mate",
+        title: "A máquina venceu desta vez.",
+        sub: "Acontece até com os melhores. Recomece com um toque.",
         tone: "loss",
       };
     case "time":
       return {
-        kicker: "Time's up",
-        title: "The clock called it.",
-        sub: "Every second counts. Bank those captures sooner.",
+        kicker: "Tempo esgotado",
+        title: "O relógio encerrou a partida.",
+        sub: "Cada segundo conta. Garanta suas capturas mais cedo.",
         tone: "neutral",
       };
     case "resign":
       return {
-        kicker: "Run ended",
-        title: "You called it early.",
-        sub: "The score is banked. The board will be waiting.",
+        kicker: "Partida encerrada",
+        title: "Você decidiu parar por aqui.",
+        sub: "A pontuação foi salva. O tabuleiro estará à sua espera.",
         tone: "neutral",
       };
     default:
       return {
-        kicker: "Stalemate",
-        title: "Nobody could move.",
-        sub: "A quiet ending to a loud run.",
+        kicker: "Empate",
+        title: "Não havia jogadas possíveis.",
+        sub: "Um fim tranquilo para uma partida intensa.",
         tone: "neutral",
       };
   }

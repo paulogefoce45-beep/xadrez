@@ -54,7 +54,7 @@ export function ScoreStrip({
         )}
       >
         <div className="flex items-center justify-between">
-          <span className="label text-[8px] text-sage/60">Clock</span>
+          <span className="label text-[8px] text-sage/60">Relógio</span>
           <ClockIcon className={cn("h-3.5 w-3.5", low ? "text-clay" : "text-sage/40")} />
         </div>
         <div
@@ -79,7 +79,7 @@ export function ScoreStrip({
       <div className="relative overflow-hidden rounded-xl border border-acid/20 bg-[#171f12] p-3 sm:p-4">
         <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-acid/10 blur-2xl" />
         <div className="flex items-center justify-between">
-          <span className="label text-[8px] text-acid/70">Score</span>
+          <span className="label text-[8px] text-acid/70">Pontos</span>
           {lastGain ? (
             <span
               key={lastGain}
@@ -88,7 +88,7 @@ export function ScoreStrip({
               +{lastGain.toLocaleString("en-US")}
             </span>
           ) : (
-            <span className="label text-[7px] text-sage/35">Run {runId}</span>
+            <span className="label text-[7px] text-sage/35">Partida {runId}</span>
           )}
         </div>
         <div
@@ -107,7 +107,7 @@ export function ScoreStrip({
 
       <div className="relative overflow-hidden rounded-xl border border-white/8 bg-coal/85 p-3 sm:p-4">
         <div className="flex items-center justify-between">
-          <span className="label text-[8px] text-sage/60">Streak</span>
+          <span className="label text-[8px] text-sage/60">Sequência</span>
           <FlameIcon
             className={cn(
               "h-3.5 w-3.5 transition",
@@ -135,7 +135,7 @@ export function ScoreStrip({
           />
         </div>
         <div className="label mt-1.5 text-[7px] text-sage/40">
-          {streak > 0 ? streakLabel(streak) : "Capture or check"}
+          {streak > 0 ? streakLabel(streak) : "Capture ou dê xeque"}
         </div>
       </div>
     </div>
@@ -145,7 +145,7 @@ export function ScoreStrip({
 function CapturedTray({ pieces, color }: { pieces: PieceType[]; color: "w" | "b" }) {
   const sorted = [...pieces].sort((a, b) => PIECE_VALUE[b] - PIECE_VALUE[a]);
   if (sorted.length === 0)
-    return <span className="label text-[7px] text-sage/25">No captures yet</span>;
+    return <span className="label text-[7px] text-sage/25">Nenhuma captura</span>;
   return (
     <div className="flex items-center gap-0.5">
       {sorted.slice(0, 9).map((piece, index) => (
@@ -208,7 +208,7 @@ export function Seat({
             {isOpponent ? (
               <DifficultyChip difficulty={difficulty} />
             ) : (
-              <span className="label text-[7px] text-acid/70">white</span>
+              <span className="label text-[7px] text-acid/70">brancas</span>
             )}
           </div>
           <div className="mt-0.5 flex h-3 items-center gap-1.5">
@@ -222,7 +222,7 @@ export function Seat({
       <div className="flex items-center gap-2">
         {thinking ? (
           <span className="label flex items-center gap-1 text-[7px] text-clay">
-            thinking
+            pensando
             <span className="flex gap-0.5">
               <span className="pulse-dot h-1 w-1 rounded-full bg-clay" />
               <span
@@ -237,7 +237,7 @@ export function Seat({
           </span>
         ) : (
           <span className="label text-[7px] text-sage/35">
-            {isOpponent ? "black" : "you"}
+            {isOpponent ? "pretas" : "você"}
           </span>
         )}
       </div>
@@ -265,7 +265,7 @@ export function RunPanel({
   return (
     <div className="rounded-2xl border border-white/8 bg-coal/80 p-4">
       <div className="flex items-center justify-between">
-        <span className="label text-sage/50">Position</span>
+        <span className="label text-sage/50">Posição</span>
         <span className="mono text-[9px] text-sage/35">#{seed}</span>
       </div>
       <h3 className="mt-1 text-base font-semibold tracking-tight text-bone">
@@ -280,10 +280,10 @@ export function RunPanel({
               : "border-white/10 text-sage/45"
           )}
         >
-          {capturesAvailable > 0 ? `${capturesAvailable} captures on` : "No free takes"}
+          {capturesAvailable > 0 ? `${capturesAvailable} captura${capturesAvailable === 1 ? " disponível" : "s disponíveis"}` : "Sem capturas livres"}
         </span>
         <span className="label rounded border border-white/10 px-2 py-1 text-[8px] text-sage/45">
-          Mate = +2,000
+          Mate = +2.000
         </span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -294,7 +294,7 @@ export function RunPanel({
         >
           <span className="flex items-center gap-1.5">
             <HintIcon className="h-3.5 w-3.5 text-acid" />
-            <span className="label text-[8px] text-acid">Hint</span>
+            <span className="label text-[8px] text-acid">Dica</span>
           </span>
           <span className="mono text-[9px] text-acid/60">{hintsLeft}</span>
         </button>
@@ -304,7 +304,7 @@ export function RunPanel({
         >
           <span className="flex items-center gap-1.5">
             <PauseIcon className="h-3.5 w-3.5 text-sage/70" />
-            <span className="label text-[8px] text-sage/70">Pause</span>
+            <span className="label text-[8px] text-sage/70">Pausar</span>
           </span>
           <span className="mono text-[8px] text-sage/35">esc</span>
         </button>
@@ -318,12 +318,12 @@ export function MoveLogCard({ entries }: { entries: MoveLogEntry[] }) {
   return (
     <div className="flex min-h-0 flex-col rounded-2xl border border-white/8 bg-coal/80 p-4">
       <div className="flex items-center justify-between">
-        <span className="label text-sage/50">Scoresheet</span>
-        <span className="label text-[7px] text-sage/30">{entries.length} moves</span>
+        <span className="label text-sage/50">Histórico de jogadas</span>
+        <span className="label text-[7px] text-sage/30">{entries.length} jogadas</span>
       </div>
       {visible.length === 0 ? (
         <p className="mt-3 text-[11px] leading-relaxed text-sage/45">
-          Your moves land here. Fast captures keep the streak bar alive.
+          Suas jogadas aparecem aqui. Capturas rápidas mantêm sua sequência.
         </p>
       ) : (
         <div className="thin-scroll mt-2 max-h-[154px] overflow-y-auto pr-1">
@@ -358,7 +358,7 @@ export function LegendsCard({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <TrophyIcon className="h-3.5 w-3.5 text-acid" />
-          <span className="label text-sage/50">Local legends</span>
+          <span className="label text-sage/50">Melhores pontuações</span>
         </div>
         <ChevronRightIcon className="h-3 w-3 text-sage/25" />
       </div>

@@ -53,8 +53,8 @@ export function ScoreTable({
         )}
       >
         <TrophyIcon className="mb-2 h-5 w-5 text-sage/50" />
-        <p className="text-sm text-bone/60">No runs on the board yet.</p>
-        <p className="mt-0.5 text-xs text-sage/60">Your name goes here first.</p>
+        <p className="text-sm text-bone/60">Ainda não há pontuações.</p>
+        <p className="mt-0.5 text-xs text-sage/60">Seu nome aparecerá aqui primeiro.</p>
       </div>
     );
   }
@@ -86,7 +86,7 @@ export function ScoreTable({
               </span>
               <DifficultyChip difficulty={entry.difficulty} />
               {highlighted && (
-                <span className="label shrink-0 text-[7px] text-acid">new</span>
+                <span className="label shrink-0 text-[7px] text-acid">novo</span>
               )}
             </span>
             <span className="mono font-semibold tabular-nums text-bone">

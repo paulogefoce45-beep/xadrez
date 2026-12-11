@@ -37,6 +37,7 @@ import { useSound } from "./game/useSound";
 import { Board, PieceMark, type Burst, type Floater } from "./components/Board";
 import { IntroScreen } from "./components/IntroScreen";
 import { StartScreen } from "./components/StartScreen";
+import { SettingsModal, type BoardTheme, type GraphicsQuality } from "./components/SettingsModal";
 import {
   LegendsCard,
   MoveLogCard,
@@ -59,6 +60,7 @@ import {
   PlayIcon,
   SoundOffIcon,
   SoundOnIcon,
+  SettingsIcon,
   TrophyIcon,
 } from "./components/Icons";
 import { cn } from "./utils/cn";
@@ -111,7 +113,7 @@ export default function App() {
   const [capturedByPlayer, setCapturedByPlayer] = useState<PieceType[]>([]);
   const [capturedByAI, setCapturedByAI] = useState<PieceType[]>([]);
   const [moveLog, setMoveLog] = useState<MoveLogEntry[]>([]);
-  const [runName, setRunName] = useState("The Exchange");
+  const [runName, setRunName] = useState("A Troca");
   const [runSeed, setRunSeed] = useState(0);
   const [runNonce, setRunNonce] = useState(0);
   const [hint, setHint] = useState<Move | null>(null);
@@ -127,8 +129,30 @@ export default function App() {
   const [banner, setBanner] = useState<Banner | null>(null);
   const [result, setResult] = useState<ResultKind | null>(null);
   const [howToOpen, setHowToOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [boardTheme, setBoardTheme] = useState<BoardTheme>(() => {
+    try {
+      const saved = localStorage.getItem("xadrez-theme");
+      return saved === "selva" || saved === "gelo" || saved === "vulcao" ? saved : "classico";
+    } catch { return "classico"; }
+  });
+  const [graphicsQuality, setGraphicsQuality] = useState<GraphicsQuality>(() => {
+    try {
+      const saved = localStorage.getItem("xadrez-graphics");
+      return saved === "economico" || saved === "alto" ? saved : "equilibrado";
+    } catch { return "equilibrado"; }
+  });
 
   const { play, toggleMuted, muted } = useSound();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = boardTheme;
+    document.documentElement.dataset.graphics = graphicsQuality;
+    try {
+      localStorage.setItem("xadrez-theme", boardTheme);
+      localStorage.setItem("xadrez-graphics", graphicsQuality);
+    } catch { /* Settings stay available for this session if storage is blocked. */ }
+  }, [boardTheme, graphicsQuality]);
   const fxId = useRef(0);
   const timers = useRef<number[]>([]);
   const recorded = useRef(false);
@@ -305,8 +329,8 @@ export default function App() {
       schedule(
         () =>
           showBanner(
-            "FREE CAPTURES",
-            "Red dots mark pieces you can take",
+            "CAPTURAS LIVRES",
+            "Os pontos vermelhos indicam peças que você pode capturar",
             "acid"
           ),
         420
@@ -566,16 +590,16 @@ export default function App() {
         play("check");
         triggerShake(outcome.over ? "heavy" : "light");
         showBanner(
-          outcome.over && outcome.kind === "checkmate" ? "CHECKMATE" : "CHECK",
-          outcome.over ? "The machine has no answer." : `+${scoring.points} · ${newStreak} streak`,
+          outcome.over && outcome.kind === "checkmate" ? "XEQUE-MATE" : "XEQUE",
+          outcome.over ? "A máquina não tem resposta." : `+${scoring.points} · sequência de ${newStreak}`,
           "acid"
         );
       } else if (move.captured === "q") {
         play("capture");
-        showBanner("QUEEN TAKEN", `+${scoring.points} · keep the streak alive`, "acid");
+        showBanner("DAMA CAPTURADA", `+${scoring.points} · mantenha a sequência`, "acid");
       } else if (move.captured === "r") {
         play("capture");
-        showBanner("ROOK TAKEN", `+${scoring.points} · nice find`, "acid");
+        showBanner("TORRE CAPTURADA", `+${scoring.points} · boa jogada`, "acid");
       } else if (move.captured) {
         play("capture");
       } else {
@@ -761,7 +785,7 @@ export default function App() {
       if (isCheck) {
         play("check");
         triggerShake("light");
-        showBanner("CHECK", "Your king is under attack", "clay");
+      showBanner("XEQUE", "Seu rei está sob ataque", "clay");
       }
 
       if (outcome.over) {
@@ -954,15 +978,24 @@ export default function App() {
                 )}
               >
                 {phase === "playing"
-                  ? "Run live"
+                  ? "Partida em andamento"
                   : phase === "paused"
-                    ? "Paused"
-                    : "Run complete"}
+                    ? "Pausada"
+                    : "Partida encerrada"}
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Abrir configurações"
+              title="Configurações"
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-sage/70 transition hover:border-acid/35 hover:bg-acid/[0.06] hover:text-acid sm:px-3"
+            >
+              <SettingsIcon className="h-4 w-4" />
+              <span className="label hidden text-[8px] sm:inline">Configurações</span>
+            </button>
             {inGame && (
               <button
                 onClick={goMenu}
@@ -977,7 +1010,7 @@ export default function App() {
             {!inGame && best > 0 && (
               <div className="mr-1 hidden items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 md:flex">
                 <TrophyIcon className="h-3.5 w-3.5 text-acid/80" />
-                <span className="label text-[8px] text-sage/50">Best</span>
+                <span className="label text-[8px] text-sage/50">Recorde</span>
                 <span className="mono text-[10px] font-semibold text-bone/80">
                   {best.toLocaleString("en-US")}
                 </span>
@@ -985,15 +1018,15 @@ export default function App() {
             )}
             <button
               onClick={openRules}
-              aria-label="How to play"
+              aria-label="Como jogar"
               className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-sage/60 transition hover:border-white/25 hover:text-bone"
             >
               <HelpIcon className="h-4 w-4" />
-              <span className="label hidden text-[8px] sm:inline">Rules</span>
+              <span className="label hidden text-[8px] sm:inline">Regras</span>
             </button>
             <button
               onClick={toggleMuted}
-              aria-label={muted ? "Unmute sound" : "Mute sound"}
+              aria-label={muted ? "Ativar som" : "Silenciar som"}
               aria-pressed={muted}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-sage/60 transition hover:border-white/25 hover:text-bone"
             >
@@ -1019,7 +1052,7 @@ export default function App() {
                   <PauseIcon className="h-3.5 w-3.5" />
                 )}
                 <span className="label hidden text-[8px] sm:inline">
-                  {phase === "paused" ? "Resume" : "Pause"}
+                  {phase === "paused" ? "Continuar" : "Pausar"}
                 </span>
               </button>
             )}
@@ -1073,7 +1106,7 @@ export default function App() {
                 <div className="mt-2.5 rounded-2xl border border-white/8 bg-coal/60 p-2 sm:mt-3 sm:p-3">
                   <Seat
                     side="opponent"
-                    name={gameMode === "arcade" ? "The Machine" : gameMode === "online" ? (matchColor === "w" ? "Amigo · Pretas" : "Você · Pretas") : "Jogador 2 · Pretas"}
+                    name={gameMode === "arcade" ? "A Máquina" : gameMode === "online" ? (matchColor === "w" ? "Amigo · Pretas" : "Você · Pretas") : "Jogador 2 · Pretas"}
                     captured={capturedByAI}
                     thinking={phase === "playing" && gameMode === "arcade" && game.turn === "b"}
                     advantage={Math.max(0, -balance)}
@@ -1144,14 +1177,14 @@ export default function App() {
                       }
                       className="flex h-10 items-center justify-center gap-2 rounded-lg border border-acid/25 bg-acid/[0.07] text-xs font-medium text-acid transition disabled:opacity-40"
                     >
-                      <HintIcon className="h-4 w-4" /> Hint
+                      <HintIcon className="h-4 w-4" /> Dica
                       <span className="mono text-[9px] opacity-60">{hintsLeft}</span>
                     </button>
                     <button
                       onClick={togglePause}
                       className="flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 text-xs font-medium text-bone/70 transition hover:bg-white/5"
                     >
-                      <PauseIcon className="h-3.5 w-3.5" /> Pause
+                      <PauseIcon className="h-3.5 w-3.5" /> Pausar
                     </button>
                   </div>}
                 </div>
@@ -1161,7 +1194,7 @@ export default function App() {
                     {gameMode === "arcade" ? `${runName} · ${capturesAvailable} captura${capturesAvailable === 1 ? "" : "s"} disponível${capturesAvailable === 1 ? "" : "is"}` : runName}
                   </span>
                   <span className="label shrink-0 text-[7px] text-sage/30">
-                    {gameMode === "arcade" ? (game.turn === "w" ? "Sua vez" : "Máquina pensando") : game.turn === "w" ? "Vez das brancas" : "Vez das pretas"}
+                    {gameMode === "arcade" ? (game.turn === "w" ? "Sua vez" : "A máquina está pensando") : game.turn === "w" ? "Vez das brancas" : "Vez das pretas"}
                   </span>
                 </div>
               </section>
@@ -1189,10 +1222,10 @@ export default function App() {
       {phase === "menu" && (
         <footer className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-4 sm:px-6">
           <span className="label text-[8px] text-sage/30">
-            Xadrez · a three-minute chess score attack
+            Xadrez · partidas rápidas de três minutos
           </span>
           <span className="label text-[8px] text-sage/25">
-            Local scores only. No accounts, no ads, no draw offers.
+            Recordes salvos neste aparelho · sem contas ou anúncios
           </span>
         </footer>
       )}
@@ -1201,15 +1234,24 @@ export default function App() {
 
       <div className="sr-only" aria-live="polite">
         {phase === "playing"
-          ? `Score ${score}. ${
-              game?.turn === "w" ? "Your move." : "Machine is thinking."
+              ? `Pontuação ${score}. ${
+              game?.turn === "w" ? "Sua vez." : "A máquina está pensando."
             }`
           : phase === "over"
-            ? `Run complete. Final score ${score}.`
+            ? `Partida encerrada. Pontuação final ${score}.`
             : ""}
       </div>
 
       {howToOpen && <HowToModal onClose={closeRules} />}
+      {settingsOpen && (
+        <SettingsModal
+          theme={boardTheme}
+          quality={graphicsQuality}
+          onThemeChange={setBoardTheme}
+          onQualityChange={setGraphicsQuality}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
 
       {!howToOpen && phase === "paused" && (
         <PauseModal

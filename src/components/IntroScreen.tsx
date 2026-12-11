@@ -9,7 +9,7 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
 
       <div className="intro-content flex w-full max-w-xl flex-col items-center">
         <span className="label intro-kicker mb-6 rounded-full border border-acid/20 bg-acid/[0.06] px-3 py-2 text-[9px] text-acid/80">
-          ARCADE CHESS · 3 MINUTES
+          XADREZ ARCADE · 3 MINUTOS
         </span>
 
         <div className="intro-icon-wrap relative mb-7 w-[min(62vw,300px)]">
@@ -21,15 +21,15 @@ export function IntroScreen({ onContinue }: { onContinue: () => void }) {
           />
         </div>
 
-        <p className="label mb-3 text-[9px] text-sage/55">A NEW KIND OF CHESS</p>
+        <p className="label mb-3 text-[9px] text-sage/55">UM NOVO JEITO DE JOGAR XADREZ</p>
         <h1 className="max-w-lg text-[clamp(2.6rem,8vw,5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-bone">
-          Claim the board.
+          Domine o tabuleiro.
           <span className="serif-accent mt-1 block font-normal tracking-[-0.035em] text-acid">
-            Beat the clock.
+            Vença o relógio.
           </span>
         </h1>
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-sage/65 sm:text-base">
-          Three minutes. A live position. Make every move count.
+          Três minutos. Uma partida em andamento. Faça cada jogada valer.
         </p>
 
         <button

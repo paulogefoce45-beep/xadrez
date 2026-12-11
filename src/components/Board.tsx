@@ -198,7 +198,7 @@ function BoardImpl({
       data-shake={shake?.id ?? 0}
     >
       <div className="mb-2 flex items-center justify-between px-1">
-        <span className="label text-sage/60">Live skirmish</span>
+        <span className="label text-sage/60">Partida em andamento</span>
         <span className="mono flex items-center gap-1.5 text-[10px] text-sage/60">
           <span
             className={cn(
@@ -206,7 +206,7 @@ function BoardImpl({
               canMove ? "bg-acid" : "bg-clay animate-pulse"
             )}
           />
-          {canMove ? "Your move" : "Machine thinking"}
+          {canMove ? "Sua vez" : "Máquina pensando"}
         </span>
       </div>
 
@@ -382,10 +382,10 @@ function BoardImpl({
       <div className="mt-2 flex items-center justify-between gap-2 px-1 pb-0.5">
         <span className="label whitespace-nowrap text-[7px] text-sage/45 sm:text-[8px]">
           <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-clay align-middle" />
-          Capture
+          Captura
         </span>
         <span className="label truncate text-right text-[7px] text-sage/45 sm:text-[8px]">
-          {canMove ? "Tap piece → square" : "Standby"}
+          {canMove ? "Toque na peça → casa" : "Aguardando"}
         </span>
       </div>
     </div>
