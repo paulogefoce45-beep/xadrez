@@ -54,6 +54,7 @@ import {
 import {
   HelpIcon,
   HintIcon,
+  HomeIcon,
   PauseIcon,
   PlayIcon,
   SoundOffIcon,
@@ -962,6 +963,17 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {inGame && (
+              <button
+                onClick={goMenu}
+                aria-label="Voltar ao início"
+                title="Voltar ao início"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-sage/70 transition hover:border-acid/35 hover:bg-acid/[0.06] hover:text-acid sm:px-3"
+              >
+                <HomeIcon className="h-4 w-4" />
+                <span className="label text-[8px]">Início</span>
+              </button>
+            )}
             {!inGame && best > 0 && (
               <div className="mr-1 hidden items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 md:flex">
                 <TrophyIcon className="h-3.5 w-3.5 text-acid/80" />
