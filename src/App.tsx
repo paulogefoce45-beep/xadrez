@@ -353,11 +353,6 @@ export default function App() {
     play("start");
   }, [play, roomCode]);
 
-  const startLocalMatch = useCallback(() => {
-    closeRoom();
-    startClassicMatch(createInitialState(), "local", "w");
-  }, [closeRoom, startClassicMatch]);
-
   const closeRoom = useCallback(() => {
     connectionRef.current?.close();
     connectionRef.current = null;
@@ -367,6 +362,11 @@ export default function App() {
     setRoomCode("");
     setRoomError("");
   }, []);
+
+  const startLocalMatch = useCallback(() => {
+    closeRoom();
+    startClassicMatch(createInitialState(), "local", "w");
+  }, [closeRoom, startClassicMatch]);
 
   const attachRoomConnection = useCallback((connection: DataConnection, color: Color) => {
     connectionRef.current = connection;
