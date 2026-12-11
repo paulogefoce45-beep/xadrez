@@ -33,6 +33,7 @@ import {
 } from "./game/scores";
 import { useSound } from "./game/useSound";
 import { Board, PieceMark, type Burst, type Floater } from "./components/Board";
+import { IntroScreen } from "./components/IntroScreen";
 import { StartScreen } from "./components/StartScreen";
 import {
   LegendsCard,
@@ -80,6 +81,7 @@ const CAPTURE_PALETTES: Record<PieceType, string[]> = {
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>("menu");
+  const [introOpen, setIntroOpen] = useState(true);
   const [game, setGame] = useState<GameState | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>(() => loadDifficulty());
   const [playerName, setPlayerName] = useState<string>(() => loadName());
@@ -626,6 +628,13 @@ export default function App() {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (introOpen) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          setIntroOpen(false);
+        }
+        return;
+      }
       if (howToOpen) return;
       if (pendingPromotion) return;
       const target = event.target as HTMLElement | null;
@@ -695,6 +704,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", handler);
   }, [
     phase,
+    introOpen,
     howToOpen,
     pendingPromotion,
     handleHint,
@@ -710,6 +720,10 @@ export default function App() {
     <div className="app-atmosphere relative flex min-h-screen flex-col">
       <div className="noise-overlay" aria-hidden="true" />
 
+      {introOpen ? (
+        <IntroScreen onContinue={() => setIntroOpen(false)} />
+      ) : (
+        <>
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-void/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 w-full max-w-[1320px] items-center justify-between px-4 sm:h-16 sm:px-6">
           <div className="flex items-center gap-3">
@@ -959,6 +973,8 @@ export default function App() {
             Local scores only. No accounts, no ads, no draw offers.
           </span>
         </footer>
+      )}
+        </>
       )}
 
       <div className="sr-only" aria-live="polite">

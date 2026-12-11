@@ -67,6 +67,66 @@ button {
     var(--color-void);
 }
 
+.intro-screen {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(217, 252, 109, 0.07), transparent 46%),
+    linear-gradient(180deg, rgba(10, 12, 8, 0.1), rgba(10, 12, 8, 0.42));
+}
+
+.intro-grid {
+  background-image:
+    linear-gradient(rgba(241, 234, 218, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(241, 234, 218, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 5%, transparent 78%);
+}
+
+.intro-glow {
+  background: radial-gradient(circle, rgba(217, 252, 109, 0.14), transparent 68%);
+  filter: blur(26px);
+}
+
+.intro-content {
+  animation: intro-enter 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.intro-icon {
+  animation: intro-piece-float 6s ease-in-out 850ms infinite;
+  box-shadow: 0 24px 90px -42px rgba(217, 252, 109, 0.55);
+}
+
+.intro-play {
+  box-shadow: 0 12px 36px -18px rgba(217, 252, 109, 0.7);
+}
+
+@keyframes intro-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes intro-piece-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-content,
+  .intro-icon {
+    animation: none;
+  }
+}
+
 .noise-overlay {
   position: fixed;
   inset: 0;
